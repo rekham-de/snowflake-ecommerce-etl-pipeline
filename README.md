@@ -28,6 +28,9 @@ Repository Structure
 	• Automated ETL testing and audit suite verifying source-to-target row counts across all layers (RAW → STAGING → ANALYTICS), primary key uniqueness, NULL constraints, orphan surrogate keys, and zero revenue variance.
 5. 05_cdc_streams_and_tasks.sql
 	• Implements Change Data Capture (CDC) using a Snowflake Stream (ORDERS_STREAM) on RAW.ORDERS and a scheduled Task (INCREMENTAL_ORDERS_TASK) with MERGE logic to incrementally upsert new order transactions into FACT_ORDERS.
+6. **`06_scd_type2_dimensions.sql`**
+   * Implements **Slowly Changing Dimensions (SCD Type 2)** on `DIM_PRODUCTS_SCD2` using Snowflake Streams and `MERGE` logic to preserve historical attribute changes (`effective_start_date`, `effective_end_date`, `is_current`), paired with active-flag and non-overlapping interval QA checks.
+
 
 Tech Stack
 
