@@ -7,10 +7,11 @@ An end-to-end cloud data engineering and ETL quality assurance pipeline built in
 
 Architecture & Pipeline Flow
 
+[CSV Files] ──▶ [@ECOM_STAGE] ──▶ [RAW Layer] ──▶ [STAGING Layer] ──▶ [ANALYTICS Layer (Star Schema)]
+                                       │                                         ▲
+                                       └──▶ [ORDERS_STREAM] ──▶ [MERGE Task] ───┘
 
 
-Show Code
-Download diagram SVG
 
 Repository Structure
 
