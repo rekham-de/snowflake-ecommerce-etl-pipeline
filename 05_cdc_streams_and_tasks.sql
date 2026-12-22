@@ -1,11 +1,35 @@
 -- ============================================================================
--- 05. INCREMENTAL CDC PIPELINE (SNOWFLAKE STREAMS, TASKS & MERGE)
+-- 05. AUTOMATED INGESTION (SNOWPIPE) & INCREMENTAL CDC (STREAMS, TASKS, MERGE)
 -- ============================================================================
 
 USE DATABASE ECOMMERCE_DB;
 USE SCHEMA RAW;
 USE WAREHOUSE ECOM_WH;
 
+-- ----------------------------------------------------------------------------
+-- PART A: SNOWPIPE SETUP & MONITORING
+-- ----------------------------------------------------------------------------
+CREATE OR REPLACE PIPE ORDERS_SNOWPIPE
+    COMMENT = 'Snowpipe for automated file ingestion into RAW.ORDERS'
+AS
+COPY INTO ECOMMERCE_DB.RAW.ORDERS
+FROM @ECOMMERCE_DB.RAW.ECOM_STAGE
+FILE_FORMAT = (FORMAT_NAME = 'ECOMMERCE_DB.RAW.ECOM_CSV_FORMAT');
+
+-- Verify Pipe Definition & Status
+SHOW PIPES IN SCHEMA ECOMMERCE_DB.RAW;
+SELECT SYSTEM$PIPE_STATUS('ECOMMERCE_DB.RAW.ORDERS_SNOWPIPE');
+
+-- Audit Snowpipe Copy History (Last 24 Hours)
+SELECT FILE_NAME, STATUS, ROW_COUNT, ROW_PARSED, ERROR_COUNT, LAST_LOAD_TIME
+FROM TABLE(INFORMATION_SCHEMA.COPY_HISTORY(
+    TABLE_NAME => 'ORDERS',
+    START_TIME => DATEADD(HOURS, -24, CURRENT_TIMESTAMP())
+));
+
+-- ----------------------------------------------------------------------------
+-- PART B: CDC STREAM & SCHEDULED MERGE TASK
+-- ----------------------------------------------------------------------------
 -- 1. Create Stream on RAW.ORDERS to capture new inserts
 CREATE OR REPLACE STREAM ORDERS_STREAM ON TABLE ECOMMERCE_DB.RAW.ORDERS;
 
