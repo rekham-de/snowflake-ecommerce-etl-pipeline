@@ -31,6 +31,8 @@ Repository Structure
 6. **`06_scd_type2_dimensions.sql`**
    * Implements **Slowly Changing Dimensions (SCD Type 2)** on `DIM_PRODUCTS_SCD2` using Snowflake Streams and `MERGE` logic to preserve historical attribute changes (`effective_start_date`, `effective_end_date`, `is_current`), paired with active-flag and non-overlapping interval QA checks.
 
+7. **`07_json_variant_flatten.sql`**
+   * Ingests semi-structured nested JSON order payloads into a Snowflake `VARIANT` column (`RAW_JSON_ORDERS`), extracts nested attributes, explodes line-item arrays into relational rows using `LATERAL FLATTEN()`, and validates item counts against `ARRAY_SIZE()`.
 
 Tech Stack
 
@@ -45,3 +47,6 @@ How to Run
 3. Run 03_analytics_star_schema.sql to populate the ANALYTICS Star Schema.
 4. Run 04_etl_qa_reconciliation.sql to confirm all data quality and reconciliation checks pass with zero discrepancies.
 5. Run 05_cdc_streams_and_tasks.sql to enable incremental CDC loading via Streams and Tasks.
+6. Run 06_scd_type2_dimensions.sql to Slowly Changing Dimensions (SCD Type 2)
+7. Run 07_json_variant_flatten.sql to Ingests semi-structured nested JSON order payloads into a Snowflake `VARIANT` column.
+
